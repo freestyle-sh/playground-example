@@ -66,7 +66,7 @@ export default function Home() {
         }
       } catch {
         if (isMounted) {
-          setPackageTypeDefs("");
+          setPackageTypeDefs([]);
         }
       }
     }
