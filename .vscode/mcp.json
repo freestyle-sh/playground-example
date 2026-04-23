@@ -1,0 +1,14 @@
+{
+	"servers": {
+		"freestyle-documentation": {
+			"command": "npx",
+			"args": [
+				"-y",
+				"mcp-remote",
+				"https://docs.freestyle.sh/api/mcp/mcp"
+			],
+			"type": "stdio"
+		}
+	},
+	"inputs": []
+}
