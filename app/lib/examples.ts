@@ -8,7 +8,7 @@ export type Snippet = {
 export const snippets: Snippet[] = [
   {
     id: "freestyle-serverless-run",
-    label: "freestyle.serverless.runs.create",
+    label: "serverless run",
     description: "Run code in a Freestyle serverless run",
     code: `import { freestyle } from "freestyle";
 
@@ -25,7 +25,7 @@ export default async function run(): Promise<void> {
   },
   {
     id: "freestyle-vm-create",
-    label: "freestyle.vms.create",
+    label: "create vm",
     description: "Create a VM and execute a command",
     code: `import { freestyle } from "freestyle";
 
