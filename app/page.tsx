@@ -8,12 +8,17 @@ import {
   type NpmTypeDefRequest,
   type NpmTypeDefResult,
 } from "@/app/actions/getNpmTypeDefsAction";
+import {
+  executeSnippetAction,
+  type ExecuteSnippetResult,
+} from "@/app/actions/executeSnippetAction";
+import { formatRunLogLine } from "./lib/formatRunLogs";
 import { snippets, type Snippet } from "./lib/examples";
 
 const playgroundPackages: NpmTypeDefRequest[] = [
   {
     packageName: "freestyle",
-    version: "latest",
+    version: "0.1.49",
     typeDefPath: "index.d.mts",
     moduleName: "freestyle",
   },
@@ -33,6 +38,8 @@ export default function Home() {
     NpmTypeDefResult[] | null
   >(null);
   const [monacoInstance, setMonacoInstance] = useState<Monaco | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const [runOutput, setRunOutput] = useState<ExecuteSnippetResult | null>(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -117,14 +124,19 @@ export default function Home() {
     setEditorValue(snippet.code);
   }
 
+  async function handleRunSnippet() {
+    setIsRunning(true);
+    setRunOutput(null);
+
+    const result = await executeSnippetAction(editorValue);
+
+    setRunOutput(result);
+    setIsRunning(false);
+  }
+
   return (
     <main className="playground">
       <section className="snippet-panel" aria-label="Snippet list">
-        <div className="panel-header">
-          <h1>TypeScript Playground</h1>
-          <p>Select a snippet and tweak it in the editor.</p>
-        </div>
-
         <div className="snippet-list">
           {snippets.map((snippet) => {
             const isActive = snippet.id === selectedSnippet.id;
@@ -147,6 +159,14 @@ export default function Home() {
       <section className="editor-panel" aria-label="Code editor">
         <div className="panel-header editor-header">
           <p>{selectedSnippet.label}</p>
+          <button
+            type="button"
+            className="run-button"
+            onClick={handleRunSnippet}
+            disabled={isRunning}
+          >
+            {isRunning ? "Running..." : "Run"}
+          </button>
         </div>
         {editorTheme && packageTypeDefs !== null ? (
           <Editor
@@ -169,6 +189,30 @@ export default function Home() {
             }}
           />
         ) : null}
+        <div className="output-panel" aria-live="polite">
+          {!runOutput ? (
+            <p className="output-muted">Run a snippet to see output.</p>
+          ) : runOutput.ok ? (
+            <>
+              <p className="output-label">Result</p>
+              <pre>{JSON.stringify(runOutput.result ?? {}, null, 2)}</pre>
+              {runOutput.logs.length > 0 ? (
+                <>
+                  <p className="output-label">Console</p>
+                  <div className="log-list">
+                    {runOutput.logs.map((log, index) => (
+                      <pre key={index} className="log-line">
+                        {formatRunLogLine(log)}
+                      </pre>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+            </>
+          ) : (
+            <p className="output-error">{runOutput.error}</p>
+          )}
+        </div>
       </section>
     </main>
   );

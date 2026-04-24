@@ -46,22 +46,24 @@ body {
 }
 
 .playground {
-  min-height: 100vh;
+  height: 100vh;
   display: grid;
   grid-template-columns: 280px 1fr;
   background: var(--background);
+  overflow: hidden;
 }
 
 .snippet-panel,
 .editor-panel {
   background: var(--panel);
-  min-height: 100vh;
+  height: 100vh;
 }
 
 .snippet-panel {
   border-right: 1px solid var(--divider);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .panel-header {
@@ -90,6 +92,7 @@ body {
   flex-direction: column;
   gap: 0.35rem;
   background: var(--panel);
+  overflow: auto;
 }
 
 .snippet-item {
@@ -130,13 +133,14 @@ body {
 
 .editor-panel {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr) minmax(180px, 34vh);
   overflow: hidden;
 }
 
 .editor-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
 }
 
 .editor-header p {
@@ -146,19 +150,98 @@ body {
   color: var(--subtle);
 }
 
+.run-button {
+  appearance: none;
+  border: 1px solid transparent;
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 6px;
+  padding: 0.42rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.run-button:hover:enabled {
+  filter: brightness(0.94);
+}
+
+.run-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.output-panel {
+  border-top: 1px solid var(--divider);
+  background: var(--panel-muted);
+  padding: 0.75rem 1rem;
+  overflow: auto;
+}
+
+.output-panel pre {
+  margin: 0.35rem 0 0;
+  font-size: 0.77rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.output-muted {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--subtle);
+}
+
+.output-label {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.log-line {
+  margin: 0;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.output-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #ef4444;
+}
+
 @media (max-width: 900px) {
   .playground {
+    height: auto;
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(520px, 1fr);
+    overflow: visible;
   }
 
   .snippet-panel,
   .editor-panel {
-    min-height: auto;
+    height: auto;
   }
 
   .snippet-panel {
     border-right: 0;
     border-bottom: 1px solid var(--divider);
+  }
+
+  .editor-panel {
+    grid-template-rows: auto minmax(320px, 1fr) minmax(160px, 36vh);
   }
 }
